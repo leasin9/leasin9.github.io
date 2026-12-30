@@ -1,51 +1,35 @@
-name: Deploy GitHub Pages
+name: Publish portfolio
 
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 concurrency:
-  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
-  cancel-in-progress: true
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Stage static site bundle
-        run: |
-          mkdir -p _site
-          cp index.html .nojekyll _site/
-          cp -r styles js _site/
-
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: build
+  publish:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare static files
+        run: |
+          node --check js/folio.js
+          mkdir public
+          cp -R index.html assets js styles public/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: pages
         uses: actions/deploy-pages@v4

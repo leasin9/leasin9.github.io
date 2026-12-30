@@ -1,21 +1,98 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LEASIN9 — 星轨</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22coral%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles/site.css">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>LEASIN9 — 数字作品集</title>
+  <meta name="description" content="LEASIN9 的数字作品集。探索创意编程、视觉设计与数字艺术。">
+  <meta name="theme-color" content="#f2f1ed">
+  <meta property="og:image" content="https://leasin9.github.io/assets/art/signal.webp">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" as="image" href="assets/art/signal.webp">
+  <link rel="stylesheet" href="styles/folio.css">
+  <script src="js/folio.js" defer></script>
+</head>
 <body>
-<canvas aria-hidden="true"></canvas>
-<header><strong><svg width="42" height="36" viewBox="-24 -20 48 40" fill="currentColor"><circle r="13"/><ellipse rx="24" ry="5" transform="rotate(-32)" stroke="#090909" stroke-width="4" fill="none"/><ellipse rx="24" ry="5" transform="rotate(-32)" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>LEASIN9</strong>
-<nav><button id="sound" aria-pressed="false"><i>╎┃┆┃╎</i> 音效 <span>OFF</span></button><a href="https://github.com/leasin9">GitHub ↗</a></nav></header>
-<main aria-live="polite">
-<small>CELESTIAL ARCHIVE</small>
-<h1>Vesper</h1>
-<p>暮星 · 在光与暗的交界，听见星尘的回声。</p>
-<button id="focus">沉浸观赏 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg></button>
-</main>
-<footer><section><button aria-label="上一颗星球">←</button><button aria-label="下一颗星球">→</button><b>01</b><div><em></em></div>03</section><button id="pause">Ⅱ　暂停</button></footer>
-<button id="back">×　退出观赏</button>
-<script src="js/space.js"></script>
-</body></html>
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7.5-7.5L20 12l-7.5 7.5"/></symbol>
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="star" viewBox="-16 -16 32 32" stroke-width="4.5">
+      <path d="M0-16v32M-16 0h32M-8-13.86l16 27.72M-13.86-8l27.72 16M8-13.86-8 13.86M13.86-8-13.86 8"/>
+    </symbol>
+    <symbol id="cross" viewBox="0 0 16 16"><path d="M8 0v16M0 8h16"/></symbol>
+  </svg>
+  <header>
+    <a href="#home" class="logo" aria-label="LEASIN9 首页"><img src="assets/mark.svg" width="60" height="34" alt="L9"></a>
+    <nav aria-label="主导航">
+      <a href="#home" aria-current="page">首页</a>
+      <a href="#works">作品</a>
+      <a href="#about">关于</a>
+    </nav>
+    <div class="tools">
+      <button id="sound" aria-pressed="false" aria-label="音效">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="state">SOUND OFF</span>
+      </button>
+      <a class="github" href="https://github.com/leasin9" target="_blank" rel="noopener">GitHub <svg class="icon"><use href="#up-right"/></svg></a>
+    </div>
+  </header>
+  <main>
+    <section id="home" class="page" aria-label="首页">
+      <div class="art" aria-live="polite">
+        <img class="active" src="assets/art/signal.webp" alt="赤域，戴黑色目镜的机械少女与朱红色日轮" fetchpriority="high">
+        <img src="assets/art/tide.webp" alt="蓝潮，透明的机械水母" fetchpriority="low" aria-hidden="true">
+        <img src="assets/art/nocturne.webp" alt="夜行，琥珀色眼睛的机械黑豹" fetchpriority="low" aria-hidden="true">
+      </div>
+      <div class="intro">
+        <div class="eyebrow"><svg class="icon star"><use href="#star"/></svg> DIGITAL PORTFOLIO</div>
+        <h1><img src="assets/word.svg" alt="LEASIN9"></h1>
+        <p>探索创意编程、视觉设计与数字艺术。</p>
+        <a class="pill" href="#works">探索作品 <svg class="icon"><use href="#up-right"/></svg></a>
+      </div>
+      <div class="controls">
+        <button class="circle prev" aria-label="上一幅作品"><svg class="icon"><use href="#arrow"/></svg></button>
+        <button class="circle next" aria-label="下一幅作品"><svg class="icon"><use href="#arrow"/></svg></button>
+        <div class="counter"><b>01</b><span class="track"></span>03</div>
+      </div>
+      <button class="caption" aria-label="放大查看当前作品" aria-haspopup="dialog">
+        <span class="fig">FIG. 01</span>
+        <span class="name">赤域 <span>RED SHIFT</span></span>
+        <svg class="icon"><use href="#expand"/></svg>
+      </button>
+      <svg class="icon plus p1" aria-hidden="true"><use href="#cross"/></svg>
+      <svg class="icon plus p2" aria-hidden="true"><use href="#cross"/></svg>
+      <svg class="icon plus p3" aria-hidden="true"><use href="#cross"/></svg>
+    </section>
+    <section id="works" class="page inner" hidden>
+      <div class="eyebrow"><svg class="icon star"><use href="#star"/></svg> SELECTED WORKS</div>
+      <h2>作品索引</h2>
+      <div class="gallery"></div>
+    </section>
+    <section id="about" class="page inner" hidden>
+      <div class="bio">
+        <div class="eyebrow"><svg class="icon star"><use href="#star"/></svg> ABOUT</div>
+        <h2>你好，我是 LEASIN9。</h2>
+        <p>这里是我在网上的视觉实验室。第一组作品《合成生物》从一个问题出发：当机器拥有生命，金属会长出怎样的皮肤？</p>
+        <p>三幅图像由 AI 生成。试着打开音效，切换画面，听听人像、水母和黑豹各自的声音。</p>
+        <a class="pill" href="https://github.com/leasin9" target="_blank" rel="noopener">GitHub <svg class="icon"><use href="#up-right"/></svg></a>
+      </div>
+      <div class="orbit" aria-hidden="true"><img src="assets/mark.svg" alt=""></div>
+    </section>
+  </main>
+  <dialog aria-label="作品详情">
+    <div class="viewer">
+      <button class="close circle" aria-label="关闭" autofocus><svg class="icon"><use href="#cross"/></svg></button>
+      <button class="canvas" aria-label="缩放图像" aria-pressed="false"><img alt=""></button>
+      <div class="details" aria-live="polite">
+        <div class="eyebrow"></div>
+        <h2></h2><p></p>
+        <div class="switch">
+          <button class="circle prev" aria-label="上一幅作品"><svg class="icon"><use href="#arrow"/></svg></button>
+          <button class="circle next" aria-label="下一幅作品"><svg class="icon"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
