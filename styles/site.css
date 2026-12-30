@@ -1,0 +1,43 @@
+*{box-sizing:border-box}
+body{margin:0;background:#06070a;color:#fffaf2;font:14px Arial,sans-serif;--tone:#ffbb88}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;touch-action:none}
+header,footer,main,#back{position:fixed;transition:opacity .5s}
+header,footer,nav,strong,section,button,small{display:flex;align-items:center}
+header,footer{left:5%;right:5%;justify-content:space-between}
+header{top:5%}
+strong{letter-spacing:3px;gap:10px;font-size:17px}
+nav{gap:3vw}
+button,a{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:10px 0;text-decoration:none;transition:.3s}
+button:hover,a:hover,i,small{color:var(--tone)}
+#sound{gap:7px;font-size:12px}
+i{font:13px monospace;letter-spacing:-3px;margin-right:6px}
+main{top:49%;left:8%;transform:translateY(-50%)}
+small{font:11px monospace;letter-spacing:3px;gap:14px}
+small:before{content:"";background:currentColor;width:40px;height:1px}
+h1{font:normal min(12vw,23vh)/1 Georgia,serif;letter-spacing:-.065em;margin:.14em 0 .18em -.04em}
+p{letter-spacing:2px;color:#e4ded8;margin:0 0 44px}
+#focus,#back{background:#fffaf2;color:black;border-radius:40px;padding:16px 26px;gap:24px;letter-spacing:2px}
+#focus:hover,#back:hover{background:var(--tone)}
+footer{bottom:6%;font:12px monospace;letter-spacing:2px}
+section{gap:12px;color:#aaa}
+section button{border:1px solid #ffffff60;border-radius:50%;width:48px;height:48px;justify-content:center;font:23px Arial;color:white}
+section button:hover{background:#fff2;border-color:white}
+b{color:white;margin-left:22px}
+div{height:1px;width:12vw;background:#ffffff44}
+em{display:block;height:100%;width:33.333%;background:var(--tone);transition:.5s}
+#back{display:none;right:5%;bottom:5%}
+.view :is(header,main,footer){opacity:0;visibility:hidden}
+.view #back{display:flex}
+@media(max-aspect-ratio: 4/5){
+main{top:auto;bottom:16%;transform:none}
+h1{font-size:min(22vw,12vh)}
+p{font-size:12px;letter-spacing:1px;margin-bottom:3vh}
+strong{font-size:13px;gap:5px}
+nav{font-size:12px}
+#sound{gap:4px}
+section button{width:39px;height:39px}
+b{margin-left:4px}
+footer{bottom:4%}
+#focus{padding:12px 20px}
+}
+@media(max-height:500px){p{margin-bottom:12px}header{top:2%}footer{bottom:2%}h1{font-size:17vh}section button{width:36px;height:36px}}
