@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEASIN9 — 计算美学与数字造物工坊 | Computational Atelier</title>
+  <meta
+    name="description"
+    content="LEASIN9 个人数字造物实验室：融合实时 WebGL2 光线步进雕塑、物理磁流体场与生成式 Web Audio 声学合成的计算美学空间。"
+  />
+  <meta name="theme-color" content="#090a0c" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23090a0c'/%3E%3Crect x='10' y='10' width='12' height='12' transform='rotate(45 16 16)' fill='none' stroke='%23deb368' stroke-width='2'/%3E%3C/svg%3E"
+  />
+
+  <!-- Editorial & Monospace Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./styles/index.css" />
+</head>
+<body>
+  <!-- Full-Viewport Real-Time WebGL2 Raymarched Sculpture -->
+  <canvas id="gl-stage" aria-hidden="true"></canvas>
+  <div class="vignette-layer" aria-hidden="true"></div>
+  <div class="grain-layer" aria-hidden="true"></div>
+
+  <!-- Magnetic Precision Reticle -->
+  <div id="cursor-ring" class="cursor-ring" aria-hidden="true"></div>
+  <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
+
+  <!-- Fixed Architectural Telemetry Header -->
+  <header class="site-header" id="top-header">
+    <div class="brand-cluster">
+      <a href="#hero" class="brand-mark" id="brand-home-link" data-magnetic>
+        <span class="brand-mark__glyph"></span>
+        <span>LEASIN9</span>
+      </a>
+      <div class="telemetry-strip" aria-label="System Telemetry">
+        <span class="telemetry-item">HKG <strong id="clock-readout">00:00:00</strong></span>
+        <span class="telemetry-item">SDF <strong id="fps-readout">60 FPS</strong></span>
+        <span class="telemetry-item">FIELD <strong id="field-state-readout">FERROFLUID</strong></span>
+      </div>
+    </div>
+
+    <nav class="nav-links" aria-label="Primary Chapters">
+      <a href="#atelier" class="nav-link" id="nav-atelier-link" data-magnetic>01 · 形态 Console</a>
+      <a href="#archive" class="nav-link" id="nav-archive-link" data-magnetic>02 · 造物 Archive</a>
+      <a href="#continuum" class="nav-link" id="nav-continuum-link" data-magnetic>03 · 声光 Continuum</a>
+    </nav>
+
+    <div class="header-controls">
+      <button
+        type="button"
+        class="hud-btn"
+        id="theme-cycle-btn"
+        aria-label="切换材质主题"
+        data-magnetic
+      >
+        <span id="theme-label">OBSIDIAN</span>
+      </button>
+
+      <button
+        type="button"
+        class="hud-btn"
+        id="audio-toggle-btn"
+        aria-pressed="false"
+        aria-label="切换空间生成式音效"
+        data-magnetic
+      >
+        <canvas id="audio-wave-canvas" width="68" height="28"></canvas>
+        <span id="audio-state-text">SOUND OFF</span>
+      </button>
+
+      <button
+        type="button"
+        class="hud-btn"
+        id="cmd-open-btn"
+        aria-label="打开命令面板"
+        data-magnetic
+      >
+        <span>CMD</span>
+        <span class="kbd-hint">⌘K</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================================================================
+         ACT 00 · HERO & DIRECT RAYMARCHED MONOLITH INTERACTION
+         ================================================================== -->
+    <section class="hero-section" id="hero">
+      <div
+        class="sculpture-hitzone"
+        id="sculpture-hitzone"
+        title="拖拽旋转力场 · 长按触发引力坍缩"
+      ></div>
+
+      <div class="hero-top-bar">
+        <div class="hero-coordinates">
+          <div>22°18′N 114°10′E // COMPUTATIONAL ATELIER</div>
+          <div>RAYMARCHED SIGNED DISTANCE FIELD · EDITION 2026</div>
+        </div>
+
+        <div class="gesture-readout" id="gesture-status-pill">
+          <span class="status-beacon"></span>
+          <span id="gesture-hint-text">拖拽背景扭曲流体 · 长按触发引力脉冲</span>
+        </div>
+      </div>
+
+      <div class="hero-centerpiece">
+        <span class="hero-overline">LEASIN9 // DIGITAL ARCHITECTURE &amp; SHADER CRAFT</span>
+        <h1 class="hero-title" id="kinetic-hero-title">
+          Sculpting <em>Light,</em> Matter &amp; Code.
+          <span class="cn-display">以数学、光影与声学，重塑数字造物。</span>
+        </h1>
+        <p class="hero-lead">
+          摒弃平庸模板与静态堆砌。这里每一帧液态金属折射均由 GPU 实时光线步进（Raymarching）解算，每一次触碰都伴随物理弹簧阻尼与实时合成谐波。
+        </p>
+      </div>
+
+      <div class="hero-footer-bar">
+        <div class="hero-actions">
+          <a href="#atelier" class="btn-primary" id="hero-explore-btn" data-magnetic>
+            <span>进入形态控制台</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <button type="button" class="btn-secondary" id="hero-pulse-btn" data-magnetic>
+            <span>触发奇点脉冲 · Singularity</span>
+          </button>
+        </div>
+
+        <div class="topology-quick-strip" role="tablist" aria-label="3D 雕塑拓扑形态">
+          <button
+            type="button"
+            class="topo-chip is-active"
+            id="topo-btn-0"
+            data-topo="0"
+            data-magnetic
+          >
+            01 · 磁流体
+          </button>
+          <button
+            type="button"
+            class="topo-chip"
+            id="topo-btn-1"
+            data-topo="1"
+            data-magnetic
+          >
+            02 · 莫比乌斯环
+          </button>
+          <button
+            type="button"
+            class="topo-chip"
+            id="topo-btn-2"
+            data-topo="2"
+            data-magnetic
+          >
+            03 · 晶格多面体
+          </button>
+          <button
+            type="button"
+            class="topo-chip"
+            id="topo-btn-3"
+            data-topo="3"
+            data-magnetic
+          >
+            04 · 谐波驻波
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"><hr /></div>
+
+    <!-- ==================================================================
+         ACT 01 · MORPHOGENESIS CONSOLE (LIVE SHADER PARAMETERS)
+         ================================================================== -->
+    <section class="section-shell" id="atelier" aria-labelledby="atelier-heading">
+      <div class="section-meta-row">
+        <span class="chapter-index">01 // MORPHOGENESIS CONSOLE</span>
+        <span class="chapter-caption">REAL-TIME GLSL SDF RAYMARCHER · ZERO PRE-RENDERED VIDEO</span>
+      </div>
+
+      <div class="atelier-grid">
+        <div>
+          <h2 class="editorial-heading" id="atelier-heading">
+            Live Material Physics
+            <span>实时有向距离场与光学色散</span>
+          </h2>
+          <p class="editorial-copy">
+            背景中的三维雕塑并非视频或预渲染贴图，而是由片段着色器在每帧对数百万像素执行光线步进（64-Step Raymarching）、软阴影求交与菲涅尔薄膜干涉计算。调节右侧精密推子，直接干预流体黏滞度、色散折射率与空间扭转张力。
+          </p>
+
+          <div class="shader-readout-box">
+            <div class="metric-cell">
+              <span class="metric-cell__label">RAY STEPS</span>
+              <span class="metric-cell__val" id="metric-steps">64 / PX</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-cell__label">CURVATURE</span>
+              <span class="metric-cell__val" id="metric-curvature">1.42 rad</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-cell__label">DISPERSION</span>
+              <span class="metric-cell__val" id="metric-ior">1.58 IOR</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="instrument-console">
+          <div class="console-header">
+            <span class="console-title">PARAMETER MATRIX // GPU UNIFORMS</span>
+            <div class="console-actions">
+              <button type="button" class="hud-btn" id="shader-mutate-btn" data-magnetic>
+                随机演化 · MUTATE
+              </button>
+              <button type="button" class="hud-btn" id="shader-capture-btn" data-magnetic>
+                导出帧 · PNG
+              </button>
+            </div>
+          </div>
+
+          <div class="fader-list">
+            <div class="fader-row">
+              <div class="fader-meta">
+                <label class="fader-label" for="fader-viscosity">
+                  黏滞融合度 <small>SDF SMOOTH UNION</small>
+                </label>
+                <span class="fader-value" id="val-viscosity">0.58</span>
+              </div>
+              <input
+                type="range"
+                id="fader-viscosity"
+                class="precision-fader"
+                min="0.1"
+                max="1.0"
+                step="0.01"
+                value="0.58"
+              />
+            </div>
+
+            <div class="fader-row">
+              <div class="fader-meta">
+                <label class="fader-label" for="fader-twist">
+                  空间扭转张力 <small>TORSION &amp; FOLD</small>
+                </label>
+                <span class="fader-value" id="val-twist">1.42</span>
+              </div>
+              <input
+                type="range"
+                id="fader-twist"
+                class="precision-fader"
+                min="0.0"
+                max="3.6"
+                step="0.02"
+                value="1.42"
+              />
+            </div>
+
+            <div class="fader-row">
+              <div class="fader-meta">
+                <label class="fader-label" for="fader-dispersion">
+                  光学薄膜色散 <small>FRESNEL IRIDESCENCE</small>
+                </label>
+                <span class="fader-value" id="val-dispersion">0.64</span>
+              </div>
+              <input
+                type="range"
+                id="fader-dispersion"
+                class="precision-fader"
+                min="0.0"
+                max="1.2"
+                step="0.01"
+                value="0.64"
+              />
+            </div>
+
+            <div class="fader-row">
+              <div class="fader-meta">
+                <label class="fader-label" for="fader-speed">
+                  时间演化速率 <small>TEMPORAL FLUX</small>
+                </label>
+                <span class="fader-value" id="val-speed">0.85x</span>
+              </div>
+              <input
+                type="range"
+                id="fader-speed"
+                class="precision-fader"
+                min="0.0"
+                max="2.4"
+                step="0.05"
+                value="0.85"
+              />
+            </div>
+          </div>
+
+          <div class="material-preset-bar">
+            <span class="console-title">SURFACE POLARITY</span>
+            <div class="preset-group">
+              <button
+                type="button"
+                class="swatch-btn is-active"
+                id="preset-obsidian-btn"
+                data-theme-choice="obsidian"
+                data-magnetic
+              >
+                <span class="swatch-dot" style="background: #deb368;"></span>
+                <span>黑曜流金 Obsidian</span>
+              </button>
+              <button
+                type="button"
+                class="swatch-btn"
+                id="preset-titanium-btn"
+                data-theme-choice="titanium"
+                data-magnetic
+              >
+                <span class="swatch-dot" style="background: #a5c6d1;"></span>
+                <span>冷锻钛银 Titanium</span>
+              </button>
+              <button
+                type="button"
+                class="swatch-btn"
+                id="preset-ivory-btn"
+                data-theme-choice="ivory"
+                data-magnetic
+              >
+                <span class="swatch-dot" style="background: #f0ece3; border: 1px solid #666;"></span>
+                <span>羊皮纸白 Alabaster</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"><hr /></div>
+
+    <!-- ==================================================================
+         ACT 02 · SELECTED ARTIFACTS & INTERACTIVE SIMULATION STAGE
+         ================================================================== -->
+    <section class="section-shell" id="archive" aria-labelledby="archive-heading">
+      <div class="section-meta-row">
+        <span class="chapter-index">02 // COMPUTATIONAL ARCHIVE</span>
+        <span class="chapter-caption">INTERACTIVE EXPERIMENTS · CLICK TO MOUNT LIVE SPECIMEN</span>
+      </div>
+
+      <h2 class="editorial-heading" id="archive-heading" style="margin-bottom: 2.5rem;">
+        Selected Digital Artifacts
+        <span>四组可实时交互的数学与物理微缩实验</span>
+      </h2>
+
+      <div class="archive-layout">
+        <div class="work-index" role="listbox" aria-label="精选交互造物">
+          <button
+            type="button"
+            class="work-item is-selected"
+            id="work-item-0"
+            data-specimen="0"
+            data-topo="0"
+          >
+            <span class="work-num">01</span>
+            <div class="work-title-group">
+              <h3>Relativistic Orbital N-Body</h3>
+              <p>多体引力弹弓与测地线轨迹积分器——点击画布注入新恒星质量源</p>
+            </div>
+            <span class="work-tag">RK4 PHYSICS</span>
+          </button>
+
+          <button
+            type="button"
+            class="work-item"
+            id="work-item-1"
+            data-specimen="1"
+            data-topo="1"
+          >
+            <span class="work-num">02</span>
+            <div class="work-title-group">
+              <h3>Curl-Noise Vector Silk</h3>
+              <p>无散度旋度场流体丝绸动力学——滑动指针牵引三千根微米级光线轨迹</p>
+            </div>
+            <span class="work-tag">FLOW FIELD</span>
+          </button>
+
+          <button
+            type="button"
+            class="work-item"
+            id="work-item-2"
+            data-specimen="2"
+            data-topo="2"
+          >
+            <span class="work-num">03</span>
+            <div class="work-title-group">
+              <h3>4D Tesseract Projection</h3>
+              <p>四维超正方体（Hypercube）在 XW / YW 超平面的实时透视旋转截面</p>
+            </div>
+            <span class="work-tag">4D GEOMETRY</span>
+          </button>
+
+          <button
+            type="button"
+            class="work-item"
+            id="work-item-3"
+            data-specimen="3"
+            data-topo="3"
+          >
+            <span class="work-num">04</span>
+            <div class="work-title-group">
+              <h3>Harmonic Lissajous Lattice</h3>
+              <p>正交简谐振子相位干涉仪——实时映射非公度频率比的几何共振曲线</p>
+            </div>
+            <span class="work-tag">HARMONICS</span>
+          </button>
+        </div>
+
+        <div class="specimen-stage-card">
+          <div class="specimen-topbar">
+            <span id="specimen-title-readout">SPECIMEN 01 // RELATIVISTIC ORBITAL</span>
+            <button type="button" class="hud-btn" id="specimen-reset-btn" data-magnetic>
+              重置场 · RESET
+            </button>
+          </div>
+
+          <canvas id="specimen-canvas" width="640" height="360"></canvas>
+
+          <div class="specimen-footer">
+            <span id="specimen-instruction">在画布上移动或点击以施加扰动力场</span>
+            <span id="specimen-telemetry">PARTICLES: 320</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"><hr /></div>
+
+    <!-- ==================================================================
+         ACT 03 · HARMONIC CONTINUUM (POLYPHONIC SYNTH + SHADER RIPPLE)
+         ================================================================== -->
+    <section class="section-shell" id="continuum" aria-labelledby="continuum-heading">
+      <div class="section-meta-row">
+        <span class="chapter-index">03 // HARMONIC CONTINUUM</span>
+        <span class="chapter-caption">POLYPHONIC WEB AUDIO FM SYNTHESIZER · KEYBOARD [A — K]</span>
+      </div>
+
+      <div class="continuum-panel">
+        <div class="continuum-header">
+          <div>
+            <h2 class="editorial-heading" id="continuum-heading" style="margin-bottom: 0.5rem;">
+              Synesthetic Continuum
+              <span>声光联觉演奏台：按下键盘 A–K 或滑过音阶，激荡三维流体共振</span>
+            </h2>
+          </div>
+          <button type="button" class="hud-btn" id="arp-toggle-btn" aria-pressed="false" data-magnetic>
+            <span>自动琶音律动 · AUTO PULSE</span>
+          </button>
+        </div>
+
+        <div class="oscilloscope-bar">
+          <canvas id="continuum-scope" width="1100" height="140"></canvas>
+        </div>
+
+        <div class="harmonic-keys" id="harmonic-keyboard" role="group" aria-label="五声调式合成器琴键">
+          <button type="button" class="harmonic-key" id="hkey-0" data-note-idx="0" data-freq="146.83">
+            <div class="key-top"><span>I</span><span class="key-bind">[A]</span></div>
+            <div class="key-note">D3</div>
+            <div class="key-freq">146.8 Hz</div>
+          </button>
+          <button type="button" class="harmonic-key" id="hkey-1" data-note-idx="1" data-freq="174.61">
+            <div class="key-top"><span>II</span><span class="key-bind">[S]</span></div>
+            <div class="key-note">F3</div>
+            <div class="key-freq">174.6 Hz</div>
+          </button>
+          <button type="button" class="harmonic-key" id="hkey-2" data-note-idx="2" data-freq="196.00">
+            <div class="key-top"><span>III</span><span class="key-bind">[D]</span></div>
+            <div class="key-note">G3</div>
+            <div class="key-freq">196.0 Hz</div>
+          </button>
+          <button type="button" class="harmonic-key" id="hkey-3" data-note-idx="3" data-freq="220.00">
+            <div class="key-top"><span>IV</span><span class="key-bind">[F]</span></div>
+            <div class="key-note">A3</div>
+            <div class="key-freq">220.0 Hz</div>
+          </button>
+          <button type="button" class="harmonic-key" id="hkey-4" data-note-idx="4" data-freq="261.63">
+            <div class="key-top"><span>V</span><span class="key-bind">[G]</span></div>
+            <div class="key-note">C4</div>
+            <div class="key-freq">261.6 Hz</div>
+          </button>
+          <button type="button" class="harmonic-key" id="hkey-5" data-note-idx="5" data-freq="293.66">
+            <div class="key-top"><span>VI</span><span class="key-bind">[H]</span></div>
+            <div class="key-note">D4</div>
+            <div class="key-freq">293.7 Hz</div>
+          </button>
+          <button type="button" class="harmonic-key" id="hkey-6" data-note-idx="6" data-freq="349.23">
+            <div class="key-top"><span>VII</span><span class="key-bind">[J]</span></div>
+            <div class="key-note">F4</div>
+            <div class="key-freq">349.2 Hz</div>
+          </button>
+          <button type="button" class="harmonic-key" id="hkey-7" data-note-idx="7" data-freq="440.00">
+            <div class="key-top"><span>VIII</span><span class="key-bind">[K]</span></div>
+            <div class="key-note">A4</div>
+            <div class="key-freq">440.0 Hz</div>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <div class="footer-signoff">LEASIN9 — Crafted Beyond Templates.</div>
+      <p style="color: var(--ink-muted); font-size: 0.86rem; margin-top: 0.45rem;">
+        Pure Vanilla HTML · Architectural CSS · Real-Time WebGL2 SDF · Procedural Web Audio
+      </p>
+    </div>
+    <div class="footer-meta">
+      <div>PRESS [⌘K / CTRL+K] FOR COMMAND MATRIX</div>
+      <div><a href="https://github.com/leasin9" target="_blank" rel="noopener">GITHUB.COM/LEASIN9 ↗</a></div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Modal -->
+  <div class="cmd-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Command Matrix">
+    <div class="cmd-dialog">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prompt">&gt;_</span>
+        <input
+          type="text"
+          id="cmd-search-input"
+          placeholder="输入指令：切换形态、材质极性、声学合成或导出 4K 帧..."
+          autocomplete="off"
+        />
+        <span class="kbd-hint">ESC</span>
+      </div>
+      <div class="cmd-list" id="cmd-options-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Modular ES Scripts -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
